@@ -27,6 +27,23 @@ async def test_dashboard_routes_serve_html():
         assert "cdn.tailwindcss.com" not in res_dash.text
         assert '<link rel="stylesheet" href="/static/css/dashboard.css">' in res_dash.text
 
+        # Verify hallmark favicons and Warm Editorial Heritage typography/markers
+        assert '<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">' in res_dash.text
+        assert '<link rel="shortcut icon" href="/favicon.ico">' in res_dash.text
+        assert '<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">' in res_dash.text
+        assert "Newsreader" in res_dash.text
+
+        for path, mime_hint in (
+            ("/favicon.ico", "icon"),
+            ("/static/favicon.svg", "svg"),
+            ("/static/favicon-32x32.png", "png"),
+            ("/static/apple-touch-icon.png", "png"),
+        ):
+            icon_res = await client.get(path)
+            assert icon_res.status_code == 200
+            assert mime_hint in icon_res.headers["content-type"]
+            assert len(icon_res.content) > 0
+
         # Verify Font Awesome CDN retains valid SRI + CORS attributes
         assert 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css' in res_dash.text
         assert 'integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="' in res_dash.text
@@ -38,4 +55,5 @@ async def test_dashboard_routes_serve_html():
         assert "text/css" in res_css.headers["content-type"]
         assert ".bg-brand-600" in res_css.text
         assert ".text-brand-700" in res_css.text
-        assert ".bg-slate-50" in res_css.text
+        assert ".bg-heritage-ivory" in res_css.text
+        assert ".bg-heritage-card" in res_css.text

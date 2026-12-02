@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+.heritage-paper-bg {
+  background-color: #faf7f2;
+  background-image: radial-gradient(#ded5c5 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
+}
+
 @keyframes pulse-subtle {
   0%, 100% {
     opacity: 1;
@@ -21,7 +27,7 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d6ccbc;
   border-radius: 9999px;
 }
 

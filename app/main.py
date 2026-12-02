@@ -6,7 +6,7 @@ from uuid import uuid4
 import structlog
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -181,10 +181,14 @@ def create_app() -> FastAPI:
     app.include_router(feedback_router, prefix="/api/v1")
     app.include_router(analytics_router, prefix="/api/v1")
 
-    # Static assets (compiled Tailwind CSS)
+    # Static assets (compiled Tailwind CSS, hallmark favicons)
     static_dir = Path(__file__).resolve().parent / "static"
     static_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def serve_favicon():
+        return FileResponse(static_dir / "favicon.ico", media_type="image/x-icon")
 
     # Interactive Web Dashboard
     @app.get("/", response_class=HTMLResponse, tags=["Dashboard"], include_in_schema=False)
